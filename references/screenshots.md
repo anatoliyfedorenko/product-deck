@@ -47,6 +47,6 @@ screenshot is retaken: list order and row heights change with data.
   `tools.py logos <dir> <out>`. Never substitute a generic glyph for a third-party brand.
 - The product's own logo: make a white-on-transparent PNG for dark slides (Pillow: threshold the
   light-background logo into an alpha mask).
-- Feature icons: Lucide names from assets/lucide-icons.json (218 bundled); preview a set with
+- Feature icons: Lucide names from assets/lucide-icons.json (235 bundled); preview a set with
   `tools.py icons name1 name2 ...`; add more from a local lucide-react or lucide-static checkout with
   `tools.py icon-add <name> --from <dir>`.

@@ -64,7 +64,7 @@ class Builder:
         if name not in ICONS:
             close = [n for n in ICONS if name.split("-")[0] in n][:8]
             raise SpecError(f"icon '{name}' is not bundled; close ones: {close}. "
-                            "Add it with scripts/lucide.py add <name> --from <lucide dir>.")
+                            "Add it with scripts/tools.py icon-add <name> --from <lucide-react or lucide-static dir>.")
         s = size / 24
         return (f'<svg viewBox="0 0 {size} {size}" width="{size}" height="{size}" data-alt="decorative">'
                 f'<g transform="scale({s:.4f})" fill="none" stroke="#FFFFFF" stroke-width="2" '

@@ -32,6 +32,23 @@ group). Don't touch servers you didn't start.
 Leave live AI keys out of the stand: nothing should call a paid model or message a real person while
 you stage data. Replies that a screenshot needs are written into the database as data.
 
+### Lighter option: the web interface alone on mocked API answers
+
+When the full stack can't run here (no Docker or the right runtime, little disk space, fixed ports already
+taken), check whether the frontend has browser tests that mock every API call (for example a Playwright
+fixture with a `mock-data` file). The real interface then runs with `npm run dev` and no backend:
+
+- Write a spec next to the tests that imports their fixture, then a data module that edits the exported
+  mock objects in place: rename people, projects and tasks, shift old dates so "today" is today (each shared
+  object once), scale tiny test numbers to believable ones, delete test-only error states.
+- Set the interface language and theme in `addInitScript` (localStorage keys), a fixed `timezoneId`, and
+  `launchOptions.executablePath` when the cached Chromium differs from the one the test runner wants.
+- Labels like "test-user-1", English log lines and "delivery-failed" statuses are the tell-tale test
+  data: look for them on the contact sheet before cropping.
+
+Say plainly in the handover that the screenshots show the real interface on made-up data, not a running
+system.
+
 ## 2. Seed fictional data
 
 Prefer a seed script in the repo (look for `seed_*demo*`), extend it if needed, and keep it in a

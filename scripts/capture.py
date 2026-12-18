@@ -8,6 +8,7 @@ plan.json:
   "base_url": "http://127.0.0.1:5180",
   "out": "shots",                         # relative to plan.json
   "viewport": [1440, 900], "scale": 2, "locale": "ru-RU", "color_scheme": "light",
+  "timezone": "America/New_York",         # optional; times on screen follow the browser's zone
   "login": {                              # optional; omit for public pages
     "path": "/login",
     "fill": {"input[type=email]": "demo@example.com", "input[type=password]": "$DEMO_PASSWORD"},
@@ -73,8 +74,10 @@ def main() -> int:
     with sync_playwright() as p:
         kwargs = {"executable_path": chromium_path()} if chromium_path() else {}
         browser = p.chromium.launch(**kwargs)
+        extra = {"timezone_id": plan["timezone"]} if plan.get("timezone") else {}
         ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=scale,
-                                  locale=plan.get("locale", "ru-RU"), color_scheme=plan.get("color_scheme", "light"))
+                                  locale=plan.get("locale", "ru-RU"), color_scheme=plan.get("color_scheme", "light"),
+                                  **extra)
         page = ctx.new_page()
         login = plan.get("login")
         if login:
