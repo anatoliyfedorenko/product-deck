@@ -1,0 +1,29 @@
+{
+  "base_url": "http://127.0.0.1:5180",
+  "out": "screens",
+  "viewport": [1440, 900], "scale": 2, "locale": "ru-RU", "color_scheme": "light",
+  "login": {
+    "path": "/login",
+    "fill": {"input[type=email]": "director@demo-company.example.com", "input[type=password]": "$DEMO_PASSWORD"},
+    "submit": "Enter",
+    "wait_url": "**/overview"
+  },
+  "shots": [
+    {"name": "overview", "path": "/overview"},
+    {"name": "chats", "path": "/operator/chats/<conversation-id>"},
+    {"name": "chat-contact", "path": "/operator/chats/<bot-conversation-id>", "do": [["css", "header h2"]], "crop": [464, 0, 1440, 900]},
+    {"name": "quick-replies", "path": "/operator/chats/<conversation-id>", "do": [["css", "button[aria-label*='ыстрые']"]], "crop": [470, 0, 1440, 900]},
+    {"name": "search", "path": "/operator/chats", "do": [["fill", "input[placeholder*='Поиск']", "Дубай"], ["key", "Enter"], ["wait", 2000]], "crop": [0, 0, 560, 900]},
+    {"name": "tasks", "path": "/operator/tasks", "crop": [62, 0, 1440, 440]},
+    {"name": "chat-media", "path": "/operator/chats/<media-conversation-id>", "height": 1420, "crop": [464, 0, 1440, 1185]},
+    {"name": "agents", "path": "/admin/agents", "crop": [100, 40, 1260, 380]},
+    {"name": "new-agent", "path": "/admin/agents", "do": [["text", "Новый агент"]], "crop": [440, 70, 1000, 830]},
+    {"name": "goals", "path": "/admin/agents/<agent-id>", "do": [["role", "tab", "Цели"]]},
+    {"name": "crm-journal", "path": "/admin/crm-agent", "do": [["text", "Журнал"]]},
+    {"name": "contacts", "path": "/operator/contacts"},
+    {"name": "pipeline", "path": "/operator/funnels"},
+    {"name": "deal", "path": "/operator/funnels/deals/<deal-id>"},
+    {"name": "companies", "path": "/operator/companies"},
+    {"name": "fields", "path": "/admin/crm-settings"}
+  ]
+}
