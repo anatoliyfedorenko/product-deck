@@ -51,10 +51,24 @@ slate = settings/security, cyan = languages).
 frame), optional `phone {img, alt}` (mobile screenshot in a phone frame overlapping the desktop one),
 optional `tags []`, `foot`. Title: 4 lines at most at 80 px in 760 px.
 
-**problem**: `cards` × 3, each `{title, chat: {head, items: [...]}}`; items are
-`{"t": "chip", "text": "Пт, 21:40"}` (centred time chip), `{"t": "in", "text": ...}` (white bubble,
-left), `{"t": "out", "text": ...}` (green bubble, right), with optional `who` and `who_color` for group
-chats. About 6 short bubbles per card fit.
+**problem**: three WhatsApp chats on phone screens. `cards` × 3 (exactly), each
+`{title, chat: {name, sub, avatar, items: [...]}}`:
+- `title`: one line above the phone, about 30 characters.
+- `name`, `sub`: the chat header, e.g. "Отдел продаж" and "Айбек, Нургуль, Вы" for a group, "Айгерим"
+  and "в сети" for one person.
+- `avatar`: `person` (default), `client`, `group` or `ai`.
+- `items`: `{"t": "chip", "text": "Пятница"}` (day label), `{"t": "in", "text", "time"}` (white bubble,
+  left), `{"t": "out", "text", "time"}` (green bubble with blue ticks, right; the phone's owner).
+  Every message needs a `time`. In a group give each `in` message a `who`; the name colour is picked
+  by itself (`who_color` overrides it). Messages in a row from one sender share one name and one tail.
+- optional `clock` (phone status bar; default: time of the last message) and, on the slide, `input`
+  (placeholder of the message field; ready for `ru` and `en`).
+
+One day label and 4-5 bubbles fit, up to two lines each (about 28 characters a line). preview.py
+prints a WARNING when a chat is taller than its phone or a header is too wide; run it with `--fonts`
+for this check. The wallpaper ships with the skill: the build copies it to `build/builtin/` and lists it as `wa-wall`
+in images-to-upload.json; after upload put its url into the spec as `"images": {"wa-wall": {"blob":
+"/_blob/<id>"}}` (no `path` needed).
 
 **modules**: `items` × 5 (icon items, shown big), optional `note` (a line under the cards).
 

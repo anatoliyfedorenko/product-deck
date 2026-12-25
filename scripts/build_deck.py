@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import shutil
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -36,6 +37,36 @@ X_ICONS = set("Activity Book Chart Chat Check CheckCircle Clock Cloud Code Datab
               "GraduationCap Home Key Lightbulb Lightning Link Lock PaperPlane Play Search Settings "
               "Star ThumbsUp Tool Trust Users Verified Warning Wrench".split())
 
+# Images that ship with the skill: key -> file in assets/. The build copies them next to its output,
+# so they upload from the work folder like any other image.
+BUILTIN_IMAGES = {"wa-wall": "wa-wall.png"}
+
+# WhatsApp look of the problem slide. The glyphs outside the Lucide set are drawn here.
+WA_BACK = '<path d="m15 18-6-6 6-6"/>'
+WA_STICKER = ('<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/>'
+              '<path d="M15 3v4a2 2 0 0 0 2 2h4"/>')
+WA_TICKS = ('<svg data-alt="decorative" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="#53BDEB" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5 5.5 12.5 14 3.5"/>'
+            '<path d="M10.5 11.5 11.5 12.5 20 3.5"/></svg>')
+WA_STATUS = ('<svg data-alt="decorative" width="92" height="20" viewBox="0 0 92 20"><g fill="#111B21">'
+             '<rect x="0" y="12" width="4" height="6" rx="1"/><rect x="6" y="9" width="4" height="9" rx="1"/>'
+             '<rect x="12" y="6" width="4" height="12" rx="1"/><rect x="18" y="3" width="4" height="15" rx="1"/>'
+             '<path d="M42 17.5 45.2 14a4.6 4.6 0 0 0-6.4 0Z"/><rect x="62" y="5" width="20" height="11" rx="2"/>'
+             '<rect x="87" y="8" width="2" height="5" rx="1"/></g><g fill="none" stroke="#111B21">'
+             '<path d="M36.3 11.2a8.2 8.2 0 0 1 11.4 0M33.2 7.9a12.6 12.6 0 0 1 17.6 0" stroke-width="2.2" '
+             'stroke-linecap="round"/><rect x="59.5" y="2.5" width="25" height="16" rx="4.5" stroke-width="1.3"/></g></svg>')
+WA_TAIL = {
+    "in": '<svg data-alt="decorative" width="10" height="16" viewBox="0 0 10 16"><path d="M10 0H2.2C.6 0-.2 1.8.9 3L10 13Z" fill="#FFFFFF"/></svg>',
+    "out": '<svg data-alt="decorative" width="10" height="16" viewBox="0 0 10 16"><path d="M0 0H7.8C9.4 0 10.2 1.8 9.1 3L0 13Z" fill="#D9FDD3"/></svg>',
+}
+# Avatar kind -> (icon, circle, icon colour)
+WA_AVATARS = {
+    "group": ("users-round", "#D6E9F8", "#2F7DB5"), "person": ("user-round", "#FBE3CF", "#C06A24"),
+    "client": ("user-round", "#D5F0E1", "#1F8A5B"), "ai": ("sparkles", "#E6DEFB", "#6D4BD0"),
+}
+WA_NAME_COLORS = ("#C4532D", "#6D28D9", "#0F766E", "#B4236A")  # senders in a group, in order of appearance
+WA_INPUT = {"ru": "Сообщение", "en": "Message"}
+
 
 class SpecError(Exception):
     pass
@@ -45,7 +76,7 @@ class Builder:
     def __init__(self, spec: dict, spec_dir: pathlib.Path):
         self.spec = spec
         self.spec_dir = spec_dir
-        self.images = spec.get("images", {})
+        self.images = dict(spec.get("images", {}))
         self.brand = spec.get("brand", {})
         self.missing_blobs: set[str] = set()
 
@@ -136,22 +167,65 @@ class Builder:
 <div class="cv-shot">{self.frame(shot, shot.get("w", 860), shot.get("h", 538))}</div>
 {phone}{foot}''')
 
+    @staticmethod
+    def wa_icon(name: str, color: str, size: int, width: float = 1.8) -> str:
+        return (f'<svg data-alt="decorative" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{color}" '
+                f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name, name)}</svg>')
+
+    def wa_messages(self, items: list, where: str) -> str:
+        rows, prev, colors = "", None, {}
+        for m in items:
+            if m["t"] == "chip":
+                rows += f'<p class="wa-day">{m["text"]}</p>\n'
+                prev = None
+                continue
+            side = m["t"]
+            if side not in WA_TAIL:
+                raise SpecError(f"{where}: item type '{side}' unknown; use chip, in or out")
+            if not m.get("time"):
+                raise SpecError(f"{where}: message '{m['text'][:30]}' needs a time, e.g. \"11:20\"")
+            who = m.get("who") if side == "in" else None
+            first = (side, who) != prev  # only the first bubble in a row has a tail and a name
+            prev = (side, who)
+            name = ""
+            if who:
+                color = m.get("who_color") or colors.setdefault(who, WA_NAME_COLORS[len(colors) % len(WA_NAME_COLORS)])
+                name = f'<p class="wa-name" style="color:{color}">{who}</p>' if first else ""
+            # the no-break spaces keep room for the time on the last line, as WhatsApp does
+            text = m["text"] + "&nbsp;" * (13 if side == "out" else 9)
+            meta = f'<div class="wa-meta"><p>{m["time"]}</p>{WA_TICKS if side == "out" else ""}</div>'
+            bubble = f'<div class="wa-b wa-b{side}{"" if first else " wa-next"}">{name}<p class="wa-t">{text}</p>{meta}</div>'
+            tail = WA_TAIL[side] if first else ""
+            rows += f'<div class="wa-r wa-{side}">{tail + bubble if side == "in" else bubble + tail}</div>\n'
+        return rows
+
     def k_problem(self, s):
-        cards = ""
-        for i, c in enumerate(s["cards"], 1):
+        if len(s["cards"]) != 3:
+            raise SpecError("problem: exactly 3 chats fit")
+        field = s.get("input", WA_INPUT.get(self.spec.get("lang", "ru"), WA_INPUT["en"]))
+        dark = "#111B21"
+        cols = ""
+        for c in s["cards"]:
             chat = c["chat"]
-            rows = f'<p class="chead">{chat["head"]}</p>\n'
-            for m in chat["items"]:
-                if m["t"] == "chip":
-                    rows += f'<p class="tchip">{m["text"]}</p>\n'
-                    continue
-                who = ""
-                if m.get("who"):
-                    who = f'<b style="color:{m.get("who_color", "#046C4E")}">{m["who"]}:</b> '
-                rows += f'<p class="{"bout" if m["t"] == "out" else "bin"}">{who}{m["text"]}</p>\n'
-            cards += (f'<div class="pcard">\n<div class="ptop"><p class="pnum">{i:02d}</p><h3>{c["title"]}</h3></div>\n'
-                      f'<div class="chatbox">\n{rows}</div>\n</div>\n')
-        return ("s", self.head(s, "Warning") + f'\n<div class="pcards">\n{cards}</div>\n' + self.foot())
+            where = f"problem, chat '{chat['name']}'"
+            kind = chat.get("avatar", "person")
+            if kind not in WA_AVATARS:
+                raise SpecError(f"{where}: avatar '{kind}' unknown; use one of {sorted(WA_AVATARS)}")
+            icon, circle, ink = WA_AVATARS[kind]
+            rows = self.wa_messages(chat["items"], where)
+            clock = chat.get("clock") or [m["time"] for m in chat["items"] if m.get("time")][-1]
+            cols += f'''<div class="wa-col">
+<h3>{c["title"]}</h3>
+<div class="wa-ph">
+<img class="wa-wall" src="{self.img("wa-wall")}" alt="" data-alt="decorative">
+<div class="wa-st"><p>{clock}</p>{WA_STATUS}</div>
+<div class="wa-hd">{self.wa_icon(WA_BACK, dark, 30, 2.2)}<div class="wa-av" style="background:{circle}">{self.wa_icon(icon, ink, 28, 2)}</div><div class="wa-who"><p class="wa-nm">{chat["name"]}</p><p class="wa-sub">{chat["sub"]}</p></div>{self.wa_icon("video", dark, 30)}{self.wa_icon("phone", dark, 26)}</div>
+<div class="wa-bd">{rows}</div>
+<div class="wa-bar">{self.wa_icon("plus", dark, 32)}<div class="wa-fld"><p>{field}</p>{self.wa_icon(WA_STICKER, "#667781", 24)}</div>{self.wa_icon("camera", dark, 28)}{self.wa_icon("mic", dark, 28)}</div>
+</div>
+</div>
+'''
+        return ("s", self.head(s, "Warning") + f'\n<div class="wa-cols">\n{cols}</div>\n' + self.foot())
 
     def k_modules(self, s):
         mods = "".join(f'<div class="mod">{self.badge(m["icon"], m["color"], big=True)}<h3>{m["title"]}</h3><p>{m["text"]}</p></div>'
@@ -327,6 +401,11 @@ class Builder:
     def build(self, out: pathlib.Path) -> list[str]:
         slides_dir = out / "project" / "slides"
         slides_dir.mkdir(parents=True, exist_ok=True)
+        for key, name in BUILTIN_IMAGES.items():
+            copy = out.resolve() / "builtin" / name
+            copy.parent.mkdir(exist_ok=True)
+            shutil.copyfile(ASSETS / name, copy)
+            self.images[key] = {"path": str(copy), **self.images.get(key, {})}
         lang = self.spec.get("lang", "ru")
         order = []
         for s in self.spec["slides"]:

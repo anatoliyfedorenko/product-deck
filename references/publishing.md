@@ -11,6 +11,8 @@ presents, and exports PDF/PPTX (Share › Export).
    `format.shared`, one `<section>` per file, `deck.css` shared rules, page number via
    `counter(page)`).
 3. `upload_asset` (up to 25 files per call) for every path in `<work>/build/images-to-upload.json`;
+   the server only takes files from the session's folders, so if it refuses the work folder, ask for
+   access with `mcp__ccd_directory__request_directory` (or have the owner add it with `/add-dir`);
    name each upload with a short name and the right extension. Put each returned `url`
    (`/_blob/<id>`) into `spec.images[key].blob`.
 4. Rebuild (`build_deck.py`) so slides reference blobs, then `publish_files` with the deck slug,

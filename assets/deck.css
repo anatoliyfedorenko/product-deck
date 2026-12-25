@@ -190,17 +190,37 @@ section.dark .end-c .mint { color: var(--mint); }
 .end-c p { font-size: 30px; }
 section.dark .end-c p { color: var(--light); }
 
-/* problem: three conversations */
-.pcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.pcard { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; }
-.ptop { display: flex; align-items: center; gap: 14px; }
-.pnum { font-family: 'Manrope', Arial, sans-serif; font-weight: 800; color: #B42318; background: #FDECEA; border-radius: 10px; padding: 2px 12px; }
-.ptop h3 { font-size: 30px; }
-.chatbox { flex: 1; background: #EFE7DD; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.chead { font-weight: 600; color: var(--ink); border-bottom: 1px solid #DCD2C4; padding-bottom: 8px; margin-bottom: 2px; }
-.tchip { align-self: center; background: #FFFFFF; color: var(--muted); border-radius: 10px; padding: 2px 14px; }
-.bin { align-self: flex-start; max-width: 88%; background: #FFFFFF; color: #1B2621; line-height: 1.35; border-radius: 16px 16px 16px 4px; padding: 10px 16px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
-.bout { align-self: flex-end; max-width: 88%; background: #D9FDD3; color: #1B2621; line-height: 1.35; border-radius: 16px 16px 4px 16px; padding: 10px 16px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
+/* problem: three WhatsApp chats on phone screens */
+.wa-cols { display: flex; justify-content: space-between; }
+.wa-col { width: 532px; }
+.wa-col h3 { font-size: 28px; white-space: nowrap; margin-bottom: 16px; }
+.wa-ph { position: relative; width: 532px; height: 666px; box-sizing: border-box; border: 8px solid #12181C; border-radius: 48px; overflow: hidden; background: #F3ECE3; box-shadow: 0 18px 40px rgba(10, 29, 48, 0.18); }
+.wa-wall { position: absolute; left: 0; top: 120px; width: 516px; height: 456px; object-fit: cover; }
+.wa-st { position: absolute; left: 0; top: 0; width: 516px; height: 46px; box-sizing: border-box; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 8px 30px 0 38px; }
+.wa-st p { font-size: 20px; line-height: 1.2; font-weight: 600; color: #111B21; }
+.wa-hd { position: absolute; left: 0; top: 46px; width: 516px; height: 74px; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E3E0DB; display: flex; align-items: center; gap: 14px; padding: 0 22px 2px 12px; }
+.wa-av { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.wa-who { flex: 1; min-width: 0; }
+.wa-nm { font-size: 24px; line-height: 1.2; font-weight: 600; color: #111B21; white-space: nowrap; }
+.wa-sub { font-size: 18px; line-height: 1.25; color: #667781; white-space: nowrap; }
+.wa-bd { position: absolute; left: 0; top: 120px; width: 516px; height: 456px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.wa-day { align-self: center; background: #FFFFFF; color: #54656F; font-size: 18px; line-height: 1.3; font-weight: 600; border-radius: 10px; padding: 4px 14px; box-shadow: 0 1px 1px rgba(11, 20, 26, 0.12); }
+.wa-r { display: flex; align-items: flex-start; }
+.wa-r svg { flex: none; }
+.wa-r.wa-in { align-self: flex-start; }
+.wa-r.wa-out { align-self: flex-end; }
+.wa-b { max-width: 418px; box-sizing: border-box; padding: 7px 12px 7px 14px; box-shadow: 0 1px 1px rgba(11, 20, 26, 0.13); }
+.wa-bin { background: #FFFFFF; border-radius: 0 14px 14px 14px; }
+.wa-bout { background: #D9FDD3; border-radius: 14px 0 14px 14px; }
+.wa-name { font-size: 21px; line-height: 1.3; font-weight: 600; }
+.wa-t { font-size: 24px; line-height: 1.28; color: #111B21; }
+.wa-meta { display: flex; align-items: center; justify-content: flex-end; gap: 5px; height: 20px; margin-top: -19px; }
+.wa-meta p { font-size: 17px; line-height: 1.15; color: #667781; }
+.wa-bar { position: absolute; left: 0; top: 576px; width: 516px; height: 74px; box-sizing: border-box; background: #F7F5F2; display: flex; align-items: center; gap: 14px; padding: 0 18px 6px 14px; }
+.wa-fld { flex: 1; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1px solid #DDD8D0; border-radius: 24px; padding: 6px 14px 6px 18px; }
+.wa-fld p { font-size: 21px; line-height: 1.4; color: #8696A0; }
+.wa-bin.wa-next { margin-left: 10px; border-radius: 14px; }
+.wa-bout.wa-next { margin-right: 10px; border-radius: 14px; }
 
 /* cover phone */
 .cv-phone { position: absolute; left: 1500px; top: 372px; width: 274px; box-sizing: border-box; padding: 10px; background: #0A0F0C; border: 2px solid #2C4A3E; border-radius: 48px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }

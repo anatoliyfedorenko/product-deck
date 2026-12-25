@@ -7,7 +7,7 @@ For investors move results and market earlier; for clients drop market and roadm
 | # | id | kind | What it must do |
 |---|----|------|-----------------|
 | 1 | cover | cover | One-line promise (who it's for and what changes), a sentence under it, a real desktop screenshot, the phone app on top if there is one. |
-| 2 | problem | problem | Three short realistic chats that show the pain without a single statistic: a client who waited too long and left, a lead lost between staff, the owner unable to count results. Fictional names, the reader's language. Title states the pain plainly. |
+| 2 | problem | problem | Three WhatsApp chats on phone screens that show the pain without a single statistic: a client who waited too long and left, a lead lost between staff, the owner unable to count results. Fictional names, the reader's language. Title states the pain plainly. |
 | 3 | platform | modules | The product's 4-5 modules, one line each, and a note on what it replaces (the stack of tools people glue together today). |
 | 4 | how | flow | Infographic of the main flow: where requests come from (channel logos) → the product's core (who handles them) → outcomes → where it's recorded. |
 | 5-8 | section A | feature / trio / wide | The first and most important section, e.g. Chats: the main screen with numbered callouts; a capability slide with a full-capability screenshot; a trio of team tools; a slide about "nothing gets lost". |
@@ -37,10 +37,18 @@ Twenty to twenty-six slides is right for "send as PDF": long enough to explain, 
 
 ## The problem slide in detail
 
-Each card: a red number, a short outcome as the title ("Ответили через 14 часов"), a chat box with a
-header (who / which channel) and 5-6 bubbles. Use the product's own market: if clients write on
-WhatsApp and Instagram, so do the bubbles. The owner's voice is the right-hand (green) bubble in the
-team chats.
+Always three phones with WhatsApp open, as close to the real app as the slide allows: status bar,
+chat header with avatar and "в сети", doodle wallpaper, white and green bubbles with tails, times,
+blue ticks, the message field. The owner compared this with plain chat cards and chose it as the
+standard look. `kind: "problem"` draws all of it; you write only the words.
+
+- Above each phone: a short outcome as the title ("Ответили через 14 часов"), no numbers or badges.
+- Each chat is one small story of 4-5 bubbles: a question, a weak answer, and a last line that shows
+  the cost ("Спасибо, уже записалась в другое место", "Крутим как раньше").
+- Mix the chats: a client, a team group, a contractor or an AI assistant, whichever fits the product.
+- The green bubbles are the business owner's (or the business's) voice.
+- People write short, lower-key messages with plausible times a few minutes apart. Names are fictional
+  and different in each chat; say in the speaker notes that the chats are invented.
 
 ## The flow slide in detail
 

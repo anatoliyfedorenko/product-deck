@@ -65,7 +65,7 @@ Details and the metric/market rules: references/facts.md.
 
 ### 3. Outline
 
-Start from the blueprint in references/slide-blueprint.md (cover, problem as real-looking chats,
+Start from the blueprint in references/slide-blueprint.md (cover, problem as three WhatsApp chats on phones,
 platform modules, flow infographic, 3-5 slides per feature section, integrations with official logos,
 analytics, "more" tiles, clients by industry, results, market, pricing, roadmap, contact) and adapt it
 to the product. Tell the owner the outline in a few lines before shooting screenshots, because the
@@ -130,8 +130,10 @@ Then iterate slide by slide on the owner's comments.
 - The Slides type only draws the `<x-icon>` names in its list; an unknown name (ArrowRight) shows
   nothing, and a smaller font inside a line is dropped ("$60 / мес" broke). build_deck.py avoids both.
 - Same-colour generic icons read as noise; coloured, specific icons were the fix.
-- The problem slide works as three short realistic chats (client waiting 14 hours, a lead lost
-  between managers, the owner unable to count sales), not as three icon cards.
+- The problem slide is three WhatsApp chats on phone screens (client waiting 14 hours, a lead lost
+  between managers, the owner unable to count sales), not icon cards and not plain chat boxes: the
+  owner asked for "максимально похоже на WhatsApp" and approved this look. `kind: "problem"` draws it;
+  how to write the chats: references/slide-blueprint.md.
 - "How it works" works as an infographic: channels with logos → one inbox with the AI agents → three
   outcomes (to the team, done by AI, lost) → CRM band. Four numbered cards did not explain it.
 - Feature sections need depth: the owner asked for agents, CRM, chats and integrations each to get

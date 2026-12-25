@@ -19,6 +19,8 @@ import pathlib
 
 from playwright.sync_api import sync_playwright
 
+from build_deck import BUILTIN_IMAGES
+
 BASE_CSS = """* { margin: 0 } body { font: 32px/1.2 sans-serif }
 body > section { width: 1920px !important; height: 1080px !important; overflow: hidden !important; box-sizing: border-box !important; position: relative; isolation: isolate }
 section[hidden], aside, noscript { display: none !important }
@@ -52,7 +54,10 @@ def main() -> int:
     deck = json.loads((out / "project" / "deck.json").read_text())
     want = [s for s in a.slides.split(",") if s] or deck["order"]
     files = {}
-    for key, v in spec.get("images", {}).items():
+    images = dict(spec.get("images", {}))
+    for key, name in BUILTIN_IMAGES.items():
+        images[key] = {"path": str(out / "builtin" / name), **images.get(key, {})}
+    for key, v in images.items():
         path = (spec_path.parent / v["path"]).resolve()
         files[f"local:{key}"] = path
         if v.get("blob"):
@@ -105,6 +110,16 @@ def main() -> int:
             name = prev / f"{deck['order'].index(want[i]) + 1:02d}-{want[i]}.png"
             sec.screenshot(path=str(name), animations="disabled")
             shots.append(name)
+            for chat in sec.query_selector_all(".wa-ph"):
+                area = chat.query_selector(".wa-bd").bounding_box()
+                last = chat.query_selector_all(".wa-bd > *")[-1].bounding_box()
+                over = round(last["y"] + last["height"] - area["y"] - area["height"] + 6)
+                if over > 0:
+                    print(f"WARNING {want[i]}: chat '{chat.query_selector('.wa-nm').inner_text()}' is {over}px too tall, "
+                          "shorten or drop a message")
+            for el in sec.query_selector_all(".wa-col h3, .wa-nm, .wa-sub"):
+                if el.evaluate("e => e.scrollWidth > e.clientWidth + 1"):
+                    print(f"WARNING {want[i]}: '{el.inner_text()}' is wider than its phone, shorten it")
         browser.close()
     from PIL import Image
     for k in range(0, len(shots), 4):
